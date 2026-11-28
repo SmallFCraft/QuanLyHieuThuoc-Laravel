@@ -271,6 +271,19 @@
   \fancyfoot[R]{\footnotesize\color{gray500}\thepage}%
   \renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter.\ ##1}{}}%
 }
+% Các trang mở đầu chương (\chapter và \chapter* đều gọi \thispagestyle{plain})
+% đang rơi về footer mặc định "số trang căn giữa" — lệch hẳn so với mọi trang
+% khác. Định nghĩa lại plain để trang mở chương cũng giữ đúng footer chung
+% (tên bên trái, số trang bên phải); tài liệu tham khảo và phụ lục nhờ đó
+% không còn lệch so với thân báo cáo.
+\makeatletter
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[L]{\footnotesize\color{gray500}\@stuname{} \textperiodcentered{} \@smssv}%
+  \fancyfoot[R]{\footnotesize\color{gray500}\thepage}%
+}
+\makeatother
 \makeatletter
 \makeatletter
 \renewcommand{\@pnumwidth}{2.2em}

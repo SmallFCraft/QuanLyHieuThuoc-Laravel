@@ -1,18 +1,18 @@
 # Fdb version 4
-["bibtex do-an"] 1794328873.3203 "do-an.aux" "do-an.bbl" "do-an" 1794329070.06373 0
+["bibtex do-an"] 1794328873.3203 "do-an.aux" "do-an.bbl" "do-an" 1794877383.19171 0
   "./refs.bib" 1794318662.34569 5276 320bbd781fc685e32928a5fb1604c73e ""
   "C:/Users/HUY/AppData/Local/Programs/MiKTeX/bibtex/bst/bibtex/plain.bst" 1291864736 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "do-an.aux" 1794329062.97999 23030 dfbdc21f05f77b960125eb599a1e9f35 "xelatex"
+  "do-an.aux" 1794877376.22831 23030 dfbdc21f05f77b960125eb599a1e9f35 "xelatex"
   (generated)
   "do-an.bbl"
   "do-an.blg"
   (rewritten before read)
-["xdvipdfmx"] 1794329064.68981 "do-an.xdv" "do-an.pdf" "do-an" 1794329070.17859 0
-  "do-an.xdv" 1794329062.9987 1112512 fe1c773400fa2d376f9ed58641b19303 "xelatex"
+["xdvipdfmx"] 1794877377.54193 "do-an.xdv" "do-an.pdf" "do-an" 1794877383.25224 0
+  "do-an.xdv" 1794877376.25326 1117060 160e979121ec235545a019e6321ea70a "xelatex"
   (generated)
   "do-an.pdf"
   (rewritten before read)
-["xelatex"] 1794329055.83417 "do-an.tex" "do-an.xdv" "do-an" 1794329070.06545 0
+["xelatex"] 1794877366.1599 "do-an.tex" "do-an.xdv" "do-an" 1794877383.19299 0
   "C:/Users/HUY/AppData/Local/MiKTeX/miktex/data/le/xetex/xelatex.fmt" 1789986090.52417 27175844 40341bcc549298916856a347fb6b5b6d ""
   "C:/Users/HUY/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/zapfding/pzdr.tfm" 1136747054 1528 f853c4d1b4e0550255e02831fdc8496f ""
   "C:/Users/HUY/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmmi10.tfm" 1136765053 1528 abec98dbc43e172678c11b3b9031252a ""
@@ -252,19 +252,19 @@
   "chuong/04-cai-dat.tex" 1793490020.13142 12233 eba7c51027344dcdfe5eea903bd0762f ""
   "chuong/05-ket-qua-danh-gia.tex" 1794318777.30213 16923 2618631b0dd9f33e1f38ace9f4b4172d ""
   "chuong/06-ket-luan.tex" 1794318415.94555 6324 1fa0074f7b702d45da8772322f4d3898 ""
-  "chuong/07-phu-luc.tex" 1794318856.71751 6487 0e1305046494b4137be42b4ca2fed635 ""
-  "do-an.aux" 1794329062.97999 23030 dfbdc21f05f77b960125eb599a1e9f35 "xelatex"
+  "chuong/07-phu-luc.tex" 1794877170.97519 6423 58aa2afd71801c95dd571f77b1b34904 ""
+  "do-an.aux" 1794877376.22831 23030 dfbdc21f05f77b960125eb599a1e9f35 "xelatex"
   "do-an.bbl" 1794328873.66838 4198 41b718363fa98ad533c31e38a4f2d922 "bibtex do-an"
-  "do-an.lof" 1794329062.9977 2056 ed4a32852ff634d30133029e02de5b0b "xelatex"
-  "do-an.lot" 1794329062.9977 2352 50e350babf3f7d72b10f6a55042a1641 "xelatex"
-  "do-an.out" 1794329062.99017 16298 9c41433372483bc615e897cd6f5050cf "xelatex"
+  "do-an.lof" 1794877376.25326 2056 ed4a32852ff634d30133029e02de5b0b "xelatex"
+  "do-an.lot" 1794877376.25326 2352 50e350babf3f7d72b10f6a55042a1641 "xelatex"
+  "do-an.out" 1794877376.24533 16298 9c41433372483bc615e897cd6f5050cf "xelatex"
   "do-an.tex" 1794328855.25024 4026 2cf466ba59d43322d840f15a5330f027 ""
-  "do-an.toc" 1794329062.9977 6999 d6b0386ee2a6363378a8b0bd4bf3dc86 "xelatex"
+  "do-an.toc" 1794877376.25226 6999 d6b0386ee2a6363378a8b0bd4bf3dc86 "xelatex"
   "figs/01-wizard-step1.png" 1793495373.30994 324857 aff8d5c6b9d9b75471dc6fac91249fbc ""
   "figs/03-result-briefing.png" 1793495373.31318 699435 e6aa063f614ecf46bd84159d913828a8 ""
   "figs/04-result-emergency.png" 1793495373.31418 478493 c391c126816e8195491139345cefacd5 ""
   "figs/05-pharmacist-queue.png" 1793495373.31518 50462 6aab08540fd91172d44b20db7b994e78 ""
-  "styles/dau.sty" 1794319224.75563 22839 a14d1f3f7493f2e6e00bfa567c3c7ec9 ""
+  "styles/dau.sty" 1794877342.42093 23521 ba6fde581cde6748142a41890bae031b ""
   "styles/settings.tex" 1789985815.87093 1322 1d6480b94206086c26c6acea5e755e8e ""
   (generated)
   "do-an.aux"

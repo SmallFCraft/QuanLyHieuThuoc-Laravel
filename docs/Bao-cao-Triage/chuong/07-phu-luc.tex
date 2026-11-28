@@ -17,28 +17,28 @@ Các bước dưới đây đủ để hội đồng chạy lại toàn bộ h�
 trên một máy Windows sạch, chưa từng cài đồ án.
 
 \begin{lstlisting}[language=bash, caption={Cài đặt và khởi chạy hệ thống sàng lọc sức khỏe.}]
-# Clone và cài đặt
+# Clone va cai dat
  git clone https://github.com/SmallFCraft/QuanLyHieuThuoc-Laravel.git pharmacy-laravel
  cd pharmacy-laravel
  composer install
  npm ci && npm run build
 
-# Cấu hình PowerShell + SQLite mặc định
+# Cau hinh PowerShell + SQLite mac dinh
  Copy-Item .env.example .env
  php artisan key:generate
  New-Item -ItemType File -Force database/database.sqlite
  php artisan migrate --seed
 
-# AI tùy chọn: điền AI\_BASE\_URL / AI\_API\_KEY / AI\_MODEL trong .env
-# Không có AI, động cơ luật vẫn phân tầng; Briefing chuyển sang chờ.
+# |AI tuy chon: dien AI\_BASE\_URL / AI\_API\_KEY / AI\_MODEL trong .env|
+# |Khong co AI, dong co luat van phan tang; Briefing chuyen sang cho.|
 
-# Mở hai terminal để chạy app và worker
+# Mo hai terminal de chay app va worker
  php artisan serve --port=8123
  php artisan queue:work --tries=1 --timeout=120
 
-# Mở http://127.0.0.1:8123/health-check và chạy test
+# |Mo http://127.0.0.1:8123/health-check va chay test|
  php artisan test tests/Feature/TriageAiBriefingTest.php
-# Xem README gốc để biết đầy đủ cấu hình và bộ kiểm thử.
+# |Xem README goc de biet day du cau hinh va bo kiem thu.|
 \end{lstlisting}
 
 \begin{luuy}
