@@ -78,7 +78,9 @@ class BaoCaoSangLocTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.bao-cao-sang-loc.index'))
             ->assertOk()
-            ->assertSee('Báo cáo sàng lọc y tế');
+            ->assertSee('Báo cáo sàng lọc y tế')
+            ->assertSee('id="triageReportFilters"', false)
+            ->assertSee('aria-labelledby="triageReportFilters"', false);
     }
 
     public function test_khach_hang_bi_tu_choi_truy_cap(): void

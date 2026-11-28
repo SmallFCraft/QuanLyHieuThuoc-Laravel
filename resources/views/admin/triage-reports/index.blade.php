@@ -15,11 +15,31 @@
         font-size: .8125rem;
         font-weight: 600;
         line-height: 1.2;
+        white-space: nowrap;
         border: 1px solid currentColor;
     }
-    .triage-filter-actions .btn { min-height: 44px; }
+    .triage-filters :is(.btn, .form-select, .form-control) { min-height: 44px; }
+    .triage-filters .btn,
+    .triage-session-table .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
     .triage-data-table { font-size: .875rem; }
-    .triage-data-table th { white-space: nowrap; }
+    .triage-cell-wide { min-width: 10rem; overflow-wrap: anywhere; }
+    .triage-chart { min-height: 0; }
+    .triage-chart .chart-status { position: absolute; inset: 0; z-index: 1; }
+    .triage-donut { position: relative; height: 260px; max-width: 320px; margin-inline: auto; }
+    .triage-trend { position: relative; height: 280px; }
+    .triage-trend-data > summary {
+        min-height: 44px;
+        padding: .65rem .75rem;
+        border: 1px solid var(--admin-border);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface-muted);
+        cursor: pointer;
+    }
 </style>
 @endpush
 
@@ -92,9 +112,17 @@
         </div>
     </div>
 
-    <section class="admin-card mb-4">
-        <form method="GET" action="{{ route('admin.bao-cao-sang-loc.index') }}" class="row g-3 align-items-end">
-            <fieldset class="row g-3 align-items-end border-0 p-0 m-0">
+    <section class="admin-card triage-filters mb-4" aria-labelledby="triageReportFilters">
+        <div class="admin-card__header align-items-sm-center border-bottom pb-3 mb-3">
+            <h2 class="admin-card__title" id="triageReportFilters">
+                <i class="bi bi-funnel-fill text-success me-2" aria-hidden="true"></i>{{ __('triage_report.filters.legend') }}
+            </h2>
+            <a class="btn btn-outline-success" href="{{ route('admin.bao-cao-sang-loc.export', request()->query()) }}">
+                <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>{{ __('triage_report.filters.export') }}
+            </a>
+        </div>
+        <form method="GET" action="{{ route('admin.bao-cao-sang-loc.index') }}">
+            <fieldset class="row g-3 align-items-end">
                 <legend class="visually-hidden">{{ __('triage_report.filters.legend') }}</legend>
 
                 <div class="col-12 col-md-6 col-xl-3">
@@ -136,21 +164,18 @@
                     <label class="form-label" for="filterDateTo">{{ __('triage_report.filters.date_to') }}</label>
                     <input type="date" class="form-control" id="filterDateTo" name="date_to" value="{{ $filters['date_to'] }}">
                 </div>
-            </fieldset>
 
-            <div class="col-12 d-flex flex-wrap gap-2 triage-filter-actions">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ __('triage_report.filters.apply') }}
-                </button>
-                @if($activeFilters !== [])
-                    <a class="btn btn-outline-secondary" href="{{ route('admin.bao-cao-sang-loc.index') }}">
-                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>{{ __('triage_report.filters.reset') }}
-                    </a>
-                @endif
-                <a class="btn btn-success ms-auto" href="{{ route('admin.bao-cao-sang-loc.export', request()->query()) }}">
-                    <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>{{ __('triage_report.filters.export') }}
-                </a>
-            </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ __('triage_report.filters.apply') }}
+                    </button>
+                    @if($activeFilters !== [])
+                        <a class="btn btn-outline-secondary" href="{{ route('admin.bao-cao-sang-loc.index') }}">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>{{ __('triage_report.filters.reset') }}
+                        </a>
+                    @endif
+                </div>
+            </fieldset>
         </form>
     </section>
 
@@ -165,9 +190,11 @@
                         <p class="admin-card__description">{{ __('triage_report.charts.outcome_desc') }}</p>
                     </div>
                 </div>
-                <div class="chart-shell">
-                    <div class="chart-status" data-chart-status="triageOutcome">{{ __('triage_report.charts.loading') }}</div>
-                    <canvas id="triageOutcomeChart" role="img" aria-label="{{ __('triage_report.charts.outcome_aria') }}"></canvas>
+                <div class="chart-shell triage-chart">
+                    <div class="chart-status" role="status" data-chart-status="triageOutcome">{{ __('triage_report.charts.loading') }}</div>
+                    <div class="triage-donut">
+                        <canvas id="triageOutcomeChart" role="img" aria-label="{{ __('triage_report.charts.outcome_aria') }}"></canvas>
+                    </div>
                 </div>
 
                 <table class="table table-sm triage-data-table mt-3 mb-0">
@@ -204,12 +231,14 @@
                         <p class="admin-card__description" id="triageTrendSummary">{{ __('triage_report.charts.trend_desc', ['days' => $trendDays]) }}</p>
                     </div>
                 </div>
-                <div class="chart-shell">
-                    <div class="chart-status" data-chart-status="triageTrend">{{ __('triage_report.charts.loading') }}</div>
-                    <canvas id="triageTrendChart" height="130" role="img" aria-label="{{ __('triage_report.charts.trend_aria', ['days' => $trendDays]) }}"></canvas>
+                <div class="chart-shell triage-chart">
+                    <div class="chart-status" role="status" data-chart-status="triageTrend">{{ __('triage_report.charts.loading') }}</div>
+                    <div class="triage-trend">
+                        <canvas id="triageTrendChart" role="img" aria-label="{{ __('triage_report.charts.trend_aria', ['days' => $trendDays]) }}"></canvas>
+                    </div>
                 </div>
 
-                <details class="mt-3">
+                <details class="triage-trend-data mt-3">
                     <summary class="fw-semibold">{{ __('triage_report.charts.table_toggle') }}</summary>
                     <div class="admin-table-wrap mt-2">
                         <table class="table table-sm triage-data-table mb-0" id="triageTrendTable">
@@ -354,7 +383,7 @@
                  tabindex="0"
                  role="region"
                  aria-label="{{ __('triage_report.table.title') }}">
-                <table class="table table-hover align-middle w-100">
+                <table class="table table-hover triage-data-table triage-session-table mb-0">
                     <caption class="visually-hidden">{{ __('triage_report.table.title') }}</caption>
                     <thead>
                         <tr>
@@ -388,7 +417,7 @@
                                     <div class="fw-semibold">{{ $session->nguoiDung->ho_ten ?? __('triage_report.table.unknown') }}</div>
                                     <div class="small text-secondary">{{ $session->nguoiDung->email ?? '#' . $session->ma_nd }}</div>
                                 </td>
-                                <td>{{ $symptomList->isEmpty() ? '—' : $symptomList->implode(', ') }}</td>
+                                <td class="triage-cell-wide">{{ $symptomList->isEmpty() ? '—' : $symptomList->implode(', ') }}</td>
                                 <td>
                                     @if($style)
                                         <span class="triage-badge" style="color:{{ $style['color'] }};background:{{ $style['bg'] }};">
@@ -398,12 +427,12 @@
                                         <span class="text-secondary">{{ __('triage_report.table.no_outcome') }}</span>
                                     @endif
                                 </td>
-                                <td>{{ $redFlagList->isEmpty() ? __('triage_report.table.none') : $redFlagList->implode(', ') }}</td>
+                                <td class="triage-cell-wide">{{ $redFlagList->isEmpty() ? __('triage_report.table.none') : $redFlagList->implode(', ') }}</td>
                                 <td>{{ __('triage_report.status.' . $session->status) }}</td>
                                 <td>{{ $session->pharmacist->ho_ten ?? '—' }}</td>
                                 <td>{{ $session->entry_point ? __('triage_report.entry_point.' . $session->entry_point) : '—' }}</td>
                                 <td class="text-center">
-                                    <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.bao-cao-sang-loc.show', $session->ma_sl) }}"
+                                    <a class="btn btn-sm btn-outline-success" href="{{ route('admin.bao-cao-sang-loc.show', $session->ma_sl) }}"
                                        aria-label="{{ __('triage_report.table.view') }} SL-{{ $session->ma_sl }}">
                                         <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ __('triage_report.table.view') }}
                                     </a>
@@ -464,7 +493,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: true,
+                    maintainAspectRatio: false,
                     cutout: '58%',
                     plugins: { legend: { position: 'bottom' } }
                 }
@@ -503,22 +532,22 @@ document.addEventListener('DOMContentLoaded', function () {
                         label: @json(__('triage_report.charts.sessions')),
                         data: data.data,
                         borderColor: '#047857',
-                        backgroundColor: 'rgba(4, 120, 87, 0.14)',
+                        backgroundColor: 'rgba(4, 120, 87, 0.10)',
                         tension: 0.34,
                         fill: true,
-                        borderWidth: 2.5,
+                        borderWidth: 2,
                         pointRadius: 0,
                         pointHoverRadius: 5
                     }]
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: true,
+                    maintainAspectRatio: false,
                     interaction: { intersect: false, mode: 'index' },
-                    plugins: { legend: { position: 'bottom' } },
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, ticks: { precision: 0 } },
-                        x: { ticks: { maxRotation: 0, autoSkip: true } }
+                        x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 8 } }
                     }
                 }
             });
