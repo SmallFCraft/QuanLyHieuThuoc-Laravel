@@ -25,7 +25,29 @@
             body { font-family: 'Inter', sans-serif; }
         </style>
     </head>
-    <body style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 30%, #f8fafc 60%, #ecfdf5 100%); background-attachment: fixed;">
+    <body @if ($attributes->get('visual')) class="auth-page" @else style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 30%, #f8fafc 60%, #ecfdf5 100%); background-attachment: fixed;" @endif>
+        @if ($attributes->get('visual'))
+        <main class="auth-split">
+            <div class="auth-visual">
+                {{-- Ảnh minh họa: cottonbro studio, https://www.pexels.com/photo/8657370/ --}}
+                <img src="{{ asset('images/auth-pharmacy.webp') }}" alt="" width="1600" height="1067" fetchpriority="high">
+                <div class="auth-visual-overlay">
+                    <p class="auth-visual-headline">{{ __('messages.auth.visual.headline') }}</p>
+                    <p class="auth-visual-subline">{{ __('messages.auth.visual.subline') }}</p>
+                </div>
+            </div>
+            <div class="auth-brand">
+                <a href="{{ route('trang-chu') }}">
+                    <img src="{{ asset('images/logo-icon.svg') }}" alt="" width="40" height="40">
+                    <span>{{ __('messages.app_name') }}</span>
+                </a>
+            </div>
+            <section class="auth-form" aria-labelledby="auth-title">
+                {{ $slot }}
+            </section>
+            <footer class="auth-footer">&copy; {{ date('Y') }} {{ __('messages.app_name') }}</footer>
+        </main>
+        @else
         <div class="min-vh-100 d-flex flex-column align-items-center justify-content-center px-3 py-5">
             <!-- Logo -->
             <a href="{{ route('trang-chu') }}" class="text-decoration-none d-flex align-items-center gap-2 mb-4">
@@ -43,5 +65,6 @@
             <!-- Footer -->
             <p class="text-gray-400 small mt-4">&copy; {{ date('Y') }} {{ __('messages.app_name') }}</p>
         </div>
+        @endif
     </body>
 </html>

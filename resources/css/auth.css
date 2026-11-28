@@ -1,0 +1,294 @@
+body.auth-page {
+    background: #fcfdfb;
+    color: #10231f;
+}
+
+/* Đăng ký cao hơn viewport nên có thanh cuộn, Đăng nhập thì không — dành sẵn
+   rãnh thanh cuộn để cột ảnh có cùng chiều rộng (cùng crop) trên cả hai trang. */
+html:has(body.auth-page) {
+    scrollbar-gutter: stable;
+}
+
+.auth-split {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(auto, 1fr) auto;
+    --auth-ink-muted: #4b635a;
+    --auth-action: var(--emerald-700);
+}
+
+/* Cột ảnh cao đúng bằng viewport (sticky) để crop ảnh và caption giống nhau
+   trên cả Đăng nhập lẫn Đăng ký, dù form Đăng ký làm lưới dài hơn viewport. */
+.auth-visual {
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    align-self: start;
+    display: flex;
+    align-items: flex-end;
+    isolation: isolate;
+    background: var(--pharma-primary-dark);
+    color: #fff;
+}
+
+.auth-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 48% 42%;
+    z-index: -1;
+}
+
+.auth-visual-overlay {
+    width: 100%;
+    padding: clamp(2rem, 5vw, 5rem);
+    background: linear-gradient(0deg, #082b20 0%, rgba(8, 43, 32, 0.88) 60%, transparent 100%);
+}
+
+.auth-visual-headline {
+    max-width: 18ch;
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 3.4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.auth-visual-subline {
+    max-width: 39ch;
+    margin: 0;
+    color: #e0f1e8;
+    line-height: 1.55;
+}
+
+.auth-brand,
+.auth-form,
+.auth-footer {
+    grid-column: 2;
+    justify-self: center;
+    width: min(calc(100% - 2.5rem), 26.25rem);
+    min-width: 0;
+}
+
+.auth-brand {
+    grid-row: 1;
+    padding-top: clamp(1.5rem, 5vh, 3rem);
+}
+
+.auth-brand a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    color: var(--pharma-primary-dark);
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-brand img {
+    flex: 0 0 40px;
+}
+
+.auth-form {
+    grid-row: 2;
+    align-self: center;
+    padding: 1.5rem;
+    background: var(--pharma-surface);
+    border: 1px solid var(--pharma-border);
+    border-radius: 14px;
+    box-shadow: var(--pharma-shadow);
+}
+
+.auth-heading {
+    margin-bottom: 1.5rem;
+}
+
+.auth-heading h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.875rem, 1.5rem + 0.65vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.auth-heading p,
+.auth-switch,
+.auth-footer {
+    margin: 0;
+    color: var(--auth-ink-muted);
+}
+
+.auth-field {
+    margin-bottom: 0.875rem;
+}
+
+.auth-field-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+}
+
+.auth-form .form-label {
+    margin: 0 0 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.auth-form a {
+    color: var(--auth-action);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+}
+
+.auth-field-heading a {
+    min-height: 24px;
+    font-size: 0.875rem;
+}
+
+.auth-form .form-control {
+    min-height: 52px;
+    padding-inline: 0.875rem;
+    border: 1px solid #758980;
+    border-radius: 10px;
+    background: #fff;
+    color: inherit;
+    font-size: 1rem;
+}
+
+.auth-form .form-control::placeholder {
+    color: var(--auth-ink-muted);
+}
+
+.auth-split :is(a, button, input):focus-visible,
+.auth-form .form-control:focus {
+    outline: 2px solid var(--auth-action);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.auth-form .form-control[aria-invalid="true"] {
+    border-color: #b91c1c;
+}
+
+.auth-error {
+    margin: 0.4rem 0 0;
+    color: #b91c1c;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.auth-remember {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.auth-remember .form-check-input {
+    flex-shrink: 0;
+    margin: 0;
+    border-color: #758980;
+}
+
+.auth-remember .form-check-input:checked {
+    background-color: var(--auth-action);
+    border-color: var(--auth-action);
+}
+
+.auth-submit {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 0.375rem;
+    border-radius: 10px;
+    background: var(--auth-action);
+    color: #fff;
+    font-weight: 700;
+}
+
+.auth-submit:hover,
+.auth-submit:active {
+    background: #065f46;
+}
+
+.auth-switch {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+}
+
+.auth-footer {
+    grid-row: 3;
+    padding-bottom: 1.5rem;
+    font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-form:not(:has([aria-invalid="true"])) {
+        animation: auth-arrive 360ms var(--pharma-easing);
+    }
+
+    .auth-submit {
+        transition: background-color 150ms ease-out;
+    }
+}
+
+@keyframes auth-arrive {
+    from { opacity: 0.85; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 991.98px) {
+    .auth-split {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(auto, 1fr) auto;
+    }
+
+    .auth-visual {
+        grid-row: 1;
+        position: relative;
+        top: auto;
+        height: auto;
+        min-height: clamp(8.5rem, 23vw, 11rem);
+    }
+
+    .auth-visual img {
+        object-position: 48% 22%;
+    }
+
+    .auth-visual-overlay {
+        padding: 1.5rem 1.25rem 0.75rem;
+        background: linear-gradient(0deg, #082b20 18%, rgba(8, 43, 32, 0.72) 55%, rgba(8, 43, 32, 0.18) 100%);
+    }
+
+    .auth-visual-headline {
+        max-width: none;
+        margin: 0;
+        font-size: 1.25rem;
+        text-wrap: wrap;
+    }
+
+    .auth-visual-subline {
+        display: none;
+    }
+
+    .auth-brand,
+    .auth-form,
+    .auth-footer {
+        grid-column: 1;
+        width: min(calc(100% - 2rem), 26.25rem);
+    }
+
+    .auth-brand { grid-row: 2; }
+    .auth-form { grid-row: 3; }
+    .auth-footer { grid-row: 4; }
+}

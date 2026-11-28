@@ -316,9 +316,10 @@ body {
     animation: fadeIn 0.3s ease;
 }
 
-/* Focus Indicators for Accessibility */
-.btn-glass:focus,
-a:focus {
+/* Focus Indicators for Accessibility — :focus-visible chỉ hiện khi điều hướng
+   bằng bàn phím; a:focus thường vẽ khung xanh cả khi click chuột vào logo/link. */
+.btn-glass:focus-visible,
+a:focus-visible {
     outline: 2px solid rgba(16, 185, 129, 0.5);
     outline-offset: 2px;
 }

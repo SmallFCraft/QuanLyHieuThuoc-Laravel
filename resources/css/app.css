@@ -7,6 +7,7 @@
 @import './search-autocomplete.css';
 /* Trang tai khoan: mot bang style thay cho cac khoi <style> rai trong tung partial */
 @import './profile.css';
+@import './auth.css';
 
 @tailwind base;
 @tailwind components;

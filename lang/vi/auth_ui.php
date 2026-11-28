@@ -3,6 +3,10 @@
 return [
     'email_address' => 'Email',
     'password' => 'Mật khẩu',
+    'visual' => [
+        'headline' => 'Mua thuốc an tâm hơn',
+        'subline' => 'Kiểm tra tương tác thuốc và nhận cảnh báo theo hồ sơ sức khỏe trước khi thanh toán.',
+    ],
     'status_active' => 'Hoạt động',
     'status_inactive' => 'Không hoạt động',
     'confirm_password' => [
@@ -12,7 +16,7 @@ return [
     ],
     'password_new' => 'Mật khẩu mới',
     'login' => [
-        'title' => 'Đăng Nhập',
+        'title' => 'Đăng nhập',
         'welcome' => 'Chào mừng bạn quay trở lại!',
         'forgot_password' => 'Quên mật khẩu?',
         'remember_me' => 'Ghi nhớ đăng nhập',
@@ -21,7 +25,7 @@ return [
         'register_now' => 'Đăng ký ngay',
     ],
     'register' => [
-        'title' => 'Đăng Ký',
+        'title' => 'Đăng ký',
         'welcome' => 'Tạo tài khoản để bắt đầu mua sắm!',
         'fullname' => 'Họ và tên',
         'submit_btn' => 'Đăng ký',
