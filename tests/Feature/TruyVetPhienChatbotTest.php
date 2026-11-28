@@ -899,6 +899,158 @@ class TruyVetPhienChatbotTest extends TestCase
             ->assertHeader('content-type', 'image/jpeg');
     }
 
+    public function test_phien_chat_dai_duoc_phan_trang_hien_du_20_tin_trang_mot(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        for ($i = 1; $i <= 25; $i++) {
+            TinNhanChat::create([
+                'ma_nd' => $nguoiDung->ma_nd,
+                'session_id' => $sessionId,
+                'role' => $i % 2 === 1 ? 'user' : 'assistant',
+                'content' => "Tin nhắn số $i",
+            ]);
+        }
+
+        $html = $this->actingAs($admin)->get(route('admin.phien-chat.show', $sessionId))->getContent();
+
+        $this->assertStringContainsString('Tin nhắn số 20', $html);
+        $this->assertStringNotContainsString('Tin nhắn số 21', $html);
+        $this->assertStringContainsString('data-paging-total="25"', $html);
+        $this->assertStringContainsString('data-paging-range="1–20"', $html);
+    }
+
+    public function test_phien_chat_trang_hai_hien_cac_tin_con_lai(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        for ($i = 1; $i <= 25; $i++) {
+            TinNhanChat::create([
+                'ma_nd' => $nguoiDung->ma_nd,
+                'session_id' => $sessionId,
+                'role' => 'user',
+                'content' => "Tin nhắn số $i",
+            ]);
+        }
+
+        $html = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'page' => 2]))
+            ->getContent();
+
+        $this->assertStringContainsString('Tin nhắn số 25', $html);
+        $this->assertStringNotContainsString('Tin nhắn số 19', $html);
+    }
+
+    public function test_phien_chat_tim_kiem_toan_phien_tra_ket_qua_ke_ca_tin_ngoai_trang_hien_tai(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        for ($i = 1; $i <= 30; $i++) {
+            TinNhanChat::create([
+                'ma_nd' => $nguoiDung->ma_nd,
+                'session_id' => $sessionId,
+                'role' => 'user',
+                'content' => "Nội dung thường số $i",
+            ]);
+        }
+        $khop = TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'user',
+            'content' => 'Câu hỏi đặc biệt về paracetamol cho trẻ em',
+        ]);
+
+        $html = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'q' => 'paracetamol']))
+            ->getContent();
+
+        $this->assertStringContainsString('Câu hỏi đặc biệt về paracetamol', $html);
+        $this->assertStringContainsString('data-focus-message="'.$khop->ma_tn.'"', $html);
+        // Chỉ kết quả khớp được liệt kê, không phải cả hội thoại.
+        $this->assertStringNotContainsString('Nội dung thường số 1', $html);
+    }
+
+    public function test_phien_chat_tim_kiem_khong_khop_tra_thong_bao_rong(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'user',
+            'content' => 'Tôi bị ho',
+        ]);
+
+        $html = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'q' => 'zzz-khong-co']))
+            ->getContent();
+
+        $this->assertStringContainsString('Không có tin nhắn nào khớp', $html);
+    }
+
+    public function test_phien_chat_focus_mo_dung_tin_chua_tin_do(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        for ($i = 1; $i <= 22; $i++) {
+            TinNhanChat::create([
+                'ma_nd' => $nguoiDung->ma_nd,
+                'session_id' => $sessionId,
+                'role' => 'user',
+                'content' => "Tin nhắn số $i",
+            ]);
+        }
+
+        // Tin số 22 nằm ngoài trang 1 (20 tin/trang).
+        $focus = TinNhanChat::query()
+            ->where('session_id', $sessionId)
+            ->orderBy('ma_tn', 'desc')
+            ->first();
+
+        $html = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'focus' => $focus->ma_tn]))
+            ->getContent();
+
+        $this->assertStringContainsString('Tin nhắn số 22', $html);
+        $this->assertStringContainsString('id="msg-'.$focus->ma_tn.'"', $html);
+        $this->assertStringContainsString('admin-chat-entry--focus', $html);
+    }
+
+    public function test_phien_chat_tin_dai_duoc_thu_gon_voiNut_xem_day_du(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        $dai = str_repeat('Câu này đủ dài để bị thu gọn. ', 30);
+        TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'assistant',
+            'content' => $dai,
+        ]);
+        TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'user',
+            'content' => 'Tin ngắn',
+        ]);
+
+        $html = $this->actingAs($admin)->get(route('admin.phien-chat.show', $sessionId))->getContent();
+
+        $this->assertStringContainsString('js-admin-chat-expand', $html);
+    }
+
     public function test_phien_chat_quan_tri_dung_bo_render_markdown_chung_cho_loi_thoai_tro_ly(): void
     {
         $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator',
@@ -936,6 +1088,121 @@ class TruyVetPhienChatbotTest extends TestCase
         $this->assertStringContainsString('js-admin-chat-markdown-source', $html);
         $this->assertStringContainsString('<strong>Vitamin C</strong>', $html);
         $this->assertStringContainsString('1 + 1/999 ~ 1.001...', $html);
+    }
+
+    public function test_doan_xem_truoc_va_ket_qua_tim_kiem_bo_dau_markdown(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        $than = str_repeat('Dòng mô tả sản phẩm thông thường. ', 25);
+        TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'assistant',
+            'content' => "- **Viên đặt hậu môn Healit** — 120.000đ\n".$than,
+        ]);
+
+        $html = $this->actingAs($admin)->get(route('admin.phien-chat.show', $sessionId))->getContent();
+
+        $preview = Str::between($html, 'admin-chat-long__preview">', '</span>');
+
+        $this->assertStringContainsString('Viên đặt hậu môn Healit', $preview);
+        $this->assertStringNotContainsString('**', $preview);
+        $this->assertStringNotContainsString('- ', $preview);
+
+        $search = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'q' => 'Healit']))
+            ->assertOk()
+            ->getContent();
+        $snippet = Str::between($search, 'admin-chat-search-result__snippet">', '</span>');
+
+        $this->assertStringContainsString('Healit', $snippet);
+        $this->assertStringNotContainsString('**', $snippet);
+    }
+
+    public function test_doan_trich_tim_kiem_cat_dung_quanh_tu_khoa_khi_co_markdown(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+
+        // Markdown dày ở đầu làm lệch vị trí nếu cắt snippet trên nội dung gốc.
+        $dau = str_repeat("- **Sản phẩm A** — 100.000đ\n", 12);
+        TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'assistant',
+            'content' => $dau.'Thuốc cuối cùng là Paracetamol 500mg cần lưu ý.',
+        ]);
+
+        $html = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'q' => 'Paracetamol']))
+            ->assertOk()
+            ->getContent();
+
+        $snippet = Str::between($html, 'admin-chat-search-result__snippet">', '</span>');
+
+        // Đoạn trích phải thật sự chứa từ khóa, không lệch sang đoạn khác.
+        $this->assertStringContainsString('Paracetamol', $snippet);
+    }
+
+    public function test_phien_chat_quan_tri_hien_mien_tru_mot_lan_khi_disclaimer_nam_o_trang_hai(): void
+    {
+        $admin = NguoiDung::factory()->create(['vai_tro' => 'Administrator', 'trang_thai' => 'active']);
+        $nguoiDung = NguoiDung::factory()->create(['vai_tro' => 'User', 'trang_thai' => 'active']);
+        $sessionId = (string) Str::uuid();
+        $disclaimer = 'Vui lòng tham khảo ý kiến dược sĩ hoặc bác sĩ.';
+
+        for ($i = 1; $i <= 20; $i++) {
+            TinNhanChat::create([
+                'ma_nd' => $nguoiDung->ma_nd,
+                'session_id' => $sessionId,
+                'role' => 'assistant',
+                'content' => "Tin đầu phiên $i.",
+                'show_disclaimer' => false,
+            ]);
+        }
+
+        $disclaimerMessage = TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'assistant',
+            'content' => 'Tin có miễn trừ ở trang hai.',
+            'metadata' => ['disclaimer' => $disclaimer],
+            'show_disclaimer' => true,
+        ]);
+        $lastMessage = TinNhanChat::create([
+            'ma_nd' => $nguoiDung->ma_nd,
+            'session_id' => $sessionId,
+            'role' => 'assistant',
+            'content' => 'Tin cuối phiên.',
+            'show_disclaimer' => false,
+        ]);
+
+        $pageOne = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'page' => 1]))
+            ->assertOk()
+            ->getContent();
+        $pageTwo = $this->actingAs($admin)
+            ->get(route('admin.phien-chat.show', [$sessionId, 'page' => 2]))
+            ->assertOk()
+            ->getContent();
+
+        // Widget gắn disclaimer vào tin trợ lý cuối phiên, đúng một lần — khi phân
+        // trang, nó phải theo đúng tin đó ở trang 2 chứ không lặp theo mỗi trang.
+        $this->assertSame(0, substr_count($pageOne, 'admin-chat-inline-disclaimer'));
+        $this->assertSame(1, substr_count($pageTwo, 'admin-chat-inline-disclaimer'));
+
+        $article = Str::between(
+            $pageTwo,
+            'id="msg-'.$lastMessage->ma_tn.'"',
+            '</article>'
+        );
+
+        $this->assertStringContainsString('admin-chat-inline-disclaimer', $article);
+        $this->assertStringContainsString($disclaimer, $pageTwo);
     }
 
     public function test_phien_chat_quan_tri_hien_mien_tru_mot_lan_giong_widget_chatbot(): void

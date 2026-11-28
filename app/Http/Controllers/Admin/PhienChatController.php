@@ -58,7 +58,9 @@ class PhienChatController extends Controller
         ]);
     }
 
-    public function show(string $sessionId)
+    public const MESSAGES_PER_PAGE = 20;
+
+    public function show(Request $request, string $sessionId)
     {
         $cacTinNhan = TinNhanChat::with('nguoiDung')
             ->where('session_id', $sessionId)
@@ -82,16 +84,121 @@ class PhienChatController extends Controller
 
         $messageImageMap = $this->mapImagesToAssistantMessages($cacTinNhan, $cacAnh);
 
+        $search = trim((string) $request->query('q', ''));
+        $focus = (int) $request->query('focus', 0);
+        $total = $cacTinNhan->count();
+        $lastPage = max(1, (int) ceil($total / self::MESSAGES_PER_PAGE));
+
+        $currentPage = max(1, (int) $request->query('page', 1));
+        if ($focus > 0) {
+            $focusIndex = $cacTinNhan->search(fn (TinNhanChat $tin) => (int) $tin->ma_tn === $focus);
+            if ($focusIndex !== false) {
+                $currentPage = intdiv((int) $focusIndex, self::MESSAGES_PER_PAGE) + 1;
+            }
+        }
+        $currentPage = min($currentPage, $lastPage);
+
+        $messagesOnPage = $cacTinNhan
+            ->slice(($currentPage - 1) * self::MESSAGES_PER_PAGE, self::MESSAGES_PER_PAGE)
+            ->values();
+
         return view('admin.chat-sessions.show', [
             'sessionId' => $sessionId,
             'displaySessionId' => $this->displaySessionId($sessionId),
-            'messages' => $cacTinNhan,
+            'messages' => $messagesOnPage,
             'images' => $cacAnh,
             'messageImageMap' => $messageImageMap,
             'sessionUser' => $cacTinNhan->first()->nguoiDung,
             'startedAt' => $cacTinNhan->first()->created_at,
             'lastMessageAt' => $cacTinNhan->last()->created_at,
+            'search' => $search,
+            'searchResults' => $this->searchMessages($cacTinNhan, $search),
+            'currentPage' => $currentPage,
+            'lastPage' => $lastPage,
+            'perPage' => self::MESSAGES_PER_PAGE,
+            'totalMessages' => $total,
+            'userMessages' => $cacTinNhan->where('role', 'user')->count(),
+            'assistantMessages' => $cacTinNhan->where('role', 'assistant')->count(),
+            'latestMessageId' => $cacTinNhan->last()->ma_tn,
+            'inlineDisclaimerMessageId' => $this->inlineDisclaimerMessageId($cacTinNhan),
+            'inlineDisclaimerText' => $this->inlineDisclaimerText($cacTinNhan),
+            'focusId' => $focus,
         ]);
+    }
+
+    /**
+     * Giống widget chatbot: nếu phiên có bất kỳ tin trợ lý nào cần miễn trừ thì hiện
+     * đúng một lần, ngay dưới tin trợ lý cuối phiên. Tính trên toàn phiên vì trang
+     * kết quả đã phân trang — tính trên trang sẽ lặp lại ở mỗi trang.
+     */
+    private function inlineDisclaimerMessageId($cacTinNhan): ?int
+    {
+        $canDisclaimer = $cacTinNhan->contains(
+            fn (TinNhanChat $tin): bool => $tin->role !== 'user' && (bool) $tin->show_disclaimer
+        );
+
+        if (!$canDisclaimer) {
+            return null;
+        }
+
+        return $cacTinNhan
+            ->filter(fn (TinNhanChat $tin): bool => $tin->role !== 'user')
+            ->last()?->ma_tn;
+    }
+
+    private function inlineDisclaimerText($cacTinNhan): ?string
+    {
+        $tin = $cacTinNhan
+            ->filter(fn (TinNhanChat $tin): bool => $tin->role !== 'user' && (bool) $tin->show_disclaimer)
+            ->last();
+
+        if (!$tin) {
+            return null;
+        }
+
+        return data_get($tin->metadata, 'disclaimer') ?: __('messages.chatbot.disclaimer_text');
+    }
+
+    /**
+     * Tìm trên toàn bộ nội dung phiên, không chỉ trang đang xem: người quản trị
+     * thường nhớ một câu trả lời sai nằm đâu đó giữa phiên dài, không nhớ số trang.
+     *
+     * @return \Illuminate\Support\Collection<int, array{message: TinNhanChat, snippet: string, position: int}>
+     */
+    private function searchMessages($cacTinNhan, string $search)
+    {
+        if ($search === '') {
+            return collect();
+        }
+
+        return $cacTinNhan
+            ->map(function (TinNhanChat $tin, int $index) use ($search): ?array {
+                // Tìm và cắt đều trên bản plain: vị trí khớp trên nội dung gốc bị
+                // lệch sau khi bỏ markdown, snippet sẽ mất chữ ngay trước từ khóa.
+                $plain = TinNhanChat::plainText((string) $tin->content);
+                $position = mb_stripos($plain, $search);
+
+                if ($position === false) {
+                    return null;
+                }
+
+                return [
+                    'message' => $tin,
+                    'snippet' => $this->snippetAround($plain, (int) $position, mb_strlen($search)),
+                    'position' => $index + 1,
+                ];
+            })
+            ->filter()
+            ->values();
+    }
+
+    private function snippetAround(string $content, int $position, int $length): string
+    {
+        $radius = 70;
+        $start = max(0, $position - $radius);
+        $snippet = mb_substr($content, $start, $length + ($radius * 2));
+
+        return ($start > 0 ? '…' : '') . trim($snippet) . (mb_strlen($content) > $start + $length + $radius * 2 ? '…' : '');
     }
 
     public function image(string $sessionId, AnhChatbot $image)

@@ -11,6 +11,14 @@ return [
         'top_10_products' => 'Top 10 Sản Phẩm Bán Chạy',
         'sales_quantity' => 'Số Lượng Bán',
     ],
+    'chat_session' => [
+        'expand' => 'Xem đầy đủ',
+        'collapse' => 'Thu gọn',
+        'gallery' => 'Ảnh và OCR (:count)',
+        'products' => 'Sản phẩm liên quan (:count)',
+        'categories' => 'Danh mục gợi ý (:count)',
+        'ocr' => 'Nội dung OCR',
+    ],
     'categories' => [
         'title' => 'Quản lý danh mục',
         'description' => 'Quản lý các danh mục sản phẩm',

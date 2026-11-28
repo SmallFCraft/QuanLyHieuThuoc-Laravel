@@ -4,20 +4,18 @@
 @section('page-title', 'Chi tiết phiên chat AI')
 @section('page-subtitle', $displaySessionId . ' · ' . ($sessionUser?->ho_ten ?? 'Không rõ người dùng'))
 
+@push('styles')
+@if(request()->query('focus') || request()->query('page'))
+<style>
+    /* Nhảy tới tin focus hoặc mở một trang cũ bị cú cuộn mượt toàn cục (Bootstrap)
+       làm trôi: tắt smooth để anchor/cuộn xác định ngay. */
+    html { scroll-behavior: auto !important; }
+</style>
+@endif
+@endpush
+
 @section('content')
 @php
-    $userMessages = $messages->where('role', 'user')->count();
-    $assistantMessages = $messages->where('role', 'assistant')->count();
-    $latestAssistantMessageId = $messages
-        ->filter(fn ($message): bool => $message->role !== 'user')
-        ->last()?->ma_tn;
-    $latestDisclaimerMessage = $messages
-        ->filter(fn ($message): bool => $message->role !== 'user' && (bool) $message->show_disclaimer)
-        ->last();
-    $inlineDisclaimerMessageId = $latestDisclaimerMessage ? $latestAssistantMessageId : null;
-    $inlineDisclaimerText = $latestDisclaimerMessage
-        ? (data_get($latestDisclaimerMessage->metadata, 'disclaimer') ?: __('messages.chatbot.disclaimer_text'))
-        : null;
     $chatMarkdownJsonOptions = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE;
     $sanitizeInlineMathForPlainText = function (string $content): string {
         if (!str_contains($content, '\\') && !str_contains($content, '$')) {
@@ -83,7 +81,7 @@
 @endphp
 
 <div class="container-fluid px-0">
-    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
         <a class="btn btn-outline-secondary align-self-start" href="{{ route('admin.phien-chat.index') }}">
             <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại danh sách
         </a>
@@ -93,70 +91,21 @@
         </div>
     </div>
 
-    <div class="row g-3 g-xl-4 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <div class="metric-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="label">Tổng tin nhắn</div>
-                        <div class="value">{{ number_format($messages->count()) }}</div>
-                    </div>
-                    <div class="icon"><i class="bi bi-chat-left-text" aria-hidden="true"></i></div>
-                </div>
+    <section class="admin-card mb-3">
+        <div class="admin-session-strip">
+            <div class="admin-session-stats">
+                <span class="admin-session-stat"><i class="bi bi-chat-left-text" aria-hidden="true"></i>{{ number_format($totalMessages) }} tin</span>
+                <span class="admin-session-stat"><i class="bi bi-person" aria-hidden="true"></i>{{ number_format($userMessages) }} của người dùng</span>
+                <span class="admin-session-stat"><i class="bi bi-stars" aria-hidden="true"></i>{{ number_format($assistantMessages) }} của AI</span>
+                <span class="admin-session-stat"><i class="bi bi-image" aria-hidden="true"></i>{{ number_format($images->count()) }} ảnh</span>
+                <span class="admin-session-stat"><i class="bi bi-clock-history" aria-hidden="true"></i>{{ $startedAt->format('d/m/Y H:i') }} → {{ $lastMessageAt->format('d/m/Y H:i') }}</span>
             </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="metric-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="label">Người dùng gửi</div>
-                        <div class="value">{{ number_format($userMessages) }}</div>
-                    </div>
-                    <div class="icon" style="background:#eff6ff;color:#0369a1;"><i class="bi bi-person" aria-hidden="true"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="metric-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="label">AI phản hồi</div>
-                        <div class="value">{{ number_format($assistantMessages) }}</div>
-                    </div>
-                    <div class="icon" style="background:#f0fdf4;color:#15803d;"><i class="bi bi-stars" aria-hidden="true"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="metric-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="label">Ảnh/OCR</div>
-                        <div class="value">{{ number_format($images->count()) }}</div>
-                    </div>
-                    <div class="icon" style="background:#fff7ed;color:#b45309;"><i class="bi bi-image" aria-hidden="true"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-3 g-xl-4">
-        <div class="col-xl-4">
-            <section class="admin-card h-100">
-                <div class="admin-card__header">
-                    <div>
-                        <h2 class="admin-card__title">
-                            <i class="bi bi-info-circle me-2 text-success" aria-hidden="true"></i>Thông tin phiên
-                        </h2>
-                        <p class="admin-card__description">Dữ liệu dùng để đối chiếu khi chatbot trả lời sai hoặc gặp lỗi.</p>
-                    </div>
-                </div>
-
-                <dl class="admin-detail-list mb-0">
-                    <div>
-                        <dt>Mã ngắn</dt>
-                        <dd>{{ $displaySessionId }}</dd>
-                    </div>
+            <details class="admin-session-meta">
+                <summary>
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    {{ $sessionUser?->ho_ten ?? 'Không rõ người dùng' }}
+                </summary>
+                <dl class="admin-detail-list mt-2 mb-0">
                     <div>
                         <dt>Session ID</dt>
                         <dd><code class="text-break">{{ $sessionId }}</code></dd>
@@ -179,258 +128,335 @@
                         <dd><time datetime="{{ $lastMessageAt->toIso8601String() }}">{{ $lastMessageAt->format('d/m/Y H:i') }}</time></dd>
                     </div>
                 </dl>
-            </section>
+            </details>
+        </div>
+    </section>
+
+    <section class="admin-card">
+        <div class="admin-card__header d-flex flex-column gap-2">
+            <div>
+                <h2 class="admin-card__title">
+                    <i class="bi bi-chat-square-dots me-2 text-success" aria-hidden="true"></i>Hội thoại
+                </h2>
+                <p class="admin-card__description">Hiện {{ $search === '' ? 'từng phần' : 'kết quả khớp' }} — dùng ô tìm kiếm để nhảy thẳng tới tin bất kỳ.</p>
+            </div>
+
+            <form method="GET" action="{{ route('admin.phien-chat.show', $sessionId) }}" class="admin-chat-searchbar" role="search">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input type="search" name="q" class="form-control" value="{{ $search }}" placeholder="Tìm trong toàn bộ hội thoại…" aria-label="Tìm trong hội thoại">
+                    <button class="btn btn-primary" type="submit">Tìm</button>
+                </div>
+                <div class="admin-chat-searchbar-links">
+                    <a href="{{ route('admin.phien-chat.show', $sessionId) }}">Về đầu phiên</a>
+                    <a href="{{ route('admin.phien-chat.show', [$sessionId, 'page' => $lastPage]) }}#msg-{{ $latestMessageId }}">Đến mới nhất</a>
+                </div>
+            </form>
+
+            @if($search === '')
+                <div class="admin-chat-paging" data-paging-total="{{ $totalMessages }}" data-paging-range="{{ ($currentPage - 1) * $perPage + 1 }}–{{ min($currentPage * $perPage, $totalMessages) }}">
+                    @if($currentPage > 1)
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.phien-chat.show', [$sessionId, 'page' => $currentPage - 1]) }}">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i> Tin trước đó
+                        </a>
+                    @else
+                        <span class="btn btn-sm btn-outline-secondary disabled" aria-hidden="true"><i class="bi bi-chevron-left"></i> Tin trước đó</span>
+                    @endif
+
+                    <span class="admin-chat-paging__label">Đang xem tin {{ ($currentPage - 1) * $perPage + 1 }}–{{ min($currentPage * $perPage, $totalMessages) }} / {{ number_format($totalMessages) }}</span>
+
+                    @if($currentPage < $lastPage)
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.phien-chat.show', [$sessionId, 'page' => $currentPage + 1]) }}">
+                            Tin tiếp theo <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </a>
+                    @else
+                        <span class="btn btn-sm btn-outline-secondary disabled" aria-hidden="true">Tin tiếp theo <i class="bi bi-chevron-right"></i></span>
+                    @endif
+                </div>
+            @endif
         </div>
 
-        <div class="col-xl-8">
-            <section class="admin-card">
-                <div class="admin-card__header">
-                    <div>
-                        <h2 class="admin-card__title">
-                            <i class="bi bi-chat-square-dots me-2 text-success" aria-hidden="true"></i>Hội thoại
-                        </h2>
-                        <p class="admin-card__description">Timeline lưu từ bảng chat_messages theo đúng phiên.</p>
-                    </div>
+        @if($search !== '')
+        <section class="admin-card mb-3">
+            <div class="admin-card__header">
+                <div>
+                    <h2 class="admin-card__title">
+                        <i class="bi bi-search me-2 text-success" aria-hidden="true"></i>Kết quả tìm kiếm “{{ $search }}”
+                    </h2>
+                    <p class="admin-card__description">Tìm trên toàn bộ {{ number_format($totalMessages) }} tin của phiên.</p>
                 </div>
+            </div>
 
-                <div class="admin-chat-timeline">
-                    @foreach($messages as $message)
-                        @php
-                            $roleLabels = [
-                                'user' => 'Người dùng',
-                                'assistant' => 'Trợ lý AI',
-                                'system' => 'Hệ thống',
-                            ];
-                            $roleIcons = [
-                                'user' => 'bi-person',
-                                'assistant' => 'bi-stars',
-                                'system' => 'bi-gear',
-                            ];
-                            $roleClass = [
-                                'user' => 'admin-chat-bubble--user',
-                                'assistant' => 'admin-chat-bubble--assistant',
-                                'system' => 'admin-chat-bubble--system',
-                            ][$message->role] ?? 'admin-chat-bubble--system';
-                            $metadata = $message->metadata ?? [];
-                            $debug = $metadata['debug'] ?? [];
-                            $responseType = $metadata['response_type'] ?? null;
-                            $aiProviderUsed = (bool) data_get($debug, 'ai_provider_used', false);
-                            $fallbackType = data_get($debug, 'fallback_type');
-                            $providerErrorType = data_get($debug, 'provider_error_type');
-                            $providerMode = data_get($debug, 'ai_provider_mode');
-                            $providerModel = data_get($debug, 'ai_provider_model', data_get($debug, 'ai_model'));
-                            if (!$providerModel && ($aiProviderUsed || $providerMode)) {
-                                $providerModel = config('chatbot.ai.model');
-                            }
-                            $messageSource = null;
-                            $messageImage = $messageImageMap[$message->ma_tn] ?? null;
-                            $messageImageLabel = data_get($message->metadata, 'image_upload')
-                                ? 'Ảnh người dùng gửi'
-                                : 'Ảnh tham chiếu';
-
-                            if ($message->role === 'assistant') {
-                                if ($fallbackType || $providerErrorType) {
-                                    $messageSource = [
-                                        'label' => 'Fallback',
-                                        'class' => 'admin-chat-source-badge--fallback',
-                                        'icon' => 'bi-exclamation-triangle',
-                                    ];
-                                } elseif ($aiProviderUsed) {
-                                    $messageSource = [
-                                        'label' => 'AI Provider',
-                                        'class' => 'admin-chat-source-badge--provider',
-                                        'icon' => 'bi-cpu',
-                                    ];
-                                } elseif ($responseType) {
-                                    $messageSource = [
-                                        'label' => 'Local rule',
-                                        'class' => 'admin-chat-source-badge--local',
-                                        'icon' => 'bi-lightning-charge',
-                                    ];
-                                } else {
-                                    $messageSource = [
-                                        'label' => 'Chưa rõ',
-                                        'class' => 'admin-chat-source-badge--unknown',
-                                        'icon' => 'bi-question-circle',
-                                    ];
-                                }
-                            }
-                            $categories = $message->metadata['categories'] ?? [];
-                        @endphp
-
-                        <article class="admin-chat-entry {{ $message->role === 'user' ? 'admin-chat-entry--user' : '' }}">
-                            <div class="admin-chat-bubble {{ $roleClass }}">
-                                <div class="admin-chat-meta">
-                                    <div class="admin-chat-meta-main">
-                                        <span class="admin-chat-role">
-                                            <i class="bi {{ $roleIcons[$message->role] ?? 'bi-circle' }}" aria-hidden="true"></i>
-                                            {{ $roleLabels[$message->role] ?? $message->role }}
-                                        </span>
-                                        @if($messageSource)
-                                            <span class="admin-chat-source-badge {{ $messageSource['class'] }}">
-                                                <i class="bi {{ $messageSource['icon'] }}" aria-hidden="true"></i>
-                                                {{ $messageSource['label'] }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                    <div class="admin-chat-meta-side">
-                                        <time class="small text-secondary" datetime="{{ $message->created_at->toIso8601String() }}">
-                                            {{ $message->created_at->format('d/m/Y H:i') }}
-                                        </time>
-                                    </div>
-                                </div>
-
-                                @if($responseType || $providerMode || $providerModel || $fallbackType || $providerErrorType)
-                                    <details class="admin-chat-debug-details">
-                                        <summary>
-                                            <i class="bi bi-sliders2" aria-hidden="true"></i>
-                                            Chi tiết xử lý
-                                        </summary>
-                                        <div class="admin-chat-debug-strip" aria-label="Thông tin xử lý chatbot">
-                                            @if($responseType)
-                                                <span>Luồng: <strong>{{ $responseType }}</strong></span>
-                                            @endif
-                                            @if($providerMode)
-                                                <span>Mode: <strong>{{ $providerMode }}</strong></span>
-                                            @endif
-                                            @if($providerModel)
-                                                <span>Model: <strong>{{ $providerModel }}</strong></span>
-                                            @endif
-                                            @if($fallbackType)
-                                                <span>Fallback: <strong>{{ $fallbackType }}</strong></span>
-                                            @endif
-                                            @if($providerErrorType)
-                                                <span>Lỗi provider: <strong>{{ $providerErrorType }}</strong></span>
-                                            @endif
-                                        </div>
-                                    </details>
-                                @endif
-
-                                @if($message->role === 'user')
-                                    <div class="admin-chat-content">{{ $message->content }}</div>
-                                @else
-                                    <div class="admin-chat-content">
-                                        <div class="admin-chat-markdown js-admin-chat-markdown">
-                                            {!! $formatChatMarkdown($message->content) !!}
-                                            <script type="application/json" class="js-admin-chat-markdown-source">{!! json_encode((string) $message->content, $chatMarkdownJsonOptions) !!}</script>
-                                        </div>
-                                        @if($inlineDisclaimerMessageId && $message->ma_tn === $inlineDisclaimerMessageId)
-                                            <div class="admin-chat-inline-disclaimer">
-                                                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                                                <span>{{ $inlineDisclaimerText }}</span>
-                                            </div>
-                                        @endif
-                                    </div>
-                                @endif
-
-                                @if($messageImage)
-                                    <div class="admin-chat-message-image mt-3">
-                                        <a href="{{ $messageImage->admin_url }}" target="_blank" rel="noopener" class="admin-chat-message-image__preview">
-                                            <img src="{{ $messageImage->admin_url }}" alt="Ảnh người dùng gửi trong phiên {{ $displaySessionId }}" loading="lazy">
-                                        </a>
-                                        <div class="admin-chat-message-image__body">
-                                            <div class="fw-semibold">Ảnh đã xử lý</div>
-                                            <div class="mb-1">
-                                                <span class="admin-chat-image-context-badge">{{ $messageImageLabel }}</span>
-                                            </div>
-                                            <div class="small text-secondary">
-                                                {{ strtoupper($messageImage->image_type) }}
-                                                · {{ number_format((int) $messageImage->file_size / 1024, 1) }} KB
-                                                · {{ optional($messageImage->processed_at ?? $messageImage->created_at)->format('d/m/Y H:i') }}
-                                            </div>
-                                            @if($messageImage->ocr_text)
-                                                <div class="admin-chat-message-image__ocr">{{ $messageImage->ocr_text }}</div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @php
-                                    // Prefer the recognition wrapper: it carries parsed_name,
-                                    // confidence and the unmatched entries, none of which are in
-                                    // the flat rows the widget renders.
-                                    $relatedProducts = data_get($message->metadata, 'image_recognition')
-                                        ?: $message->products;
-                                @endphp
-                                @if(!empty($relatedProducts))
-                                    <div class="admin-chat-related mt-3">
-                                        <div class="small fw-semibold mb-2">Sản phẩm liên quan</div>
-                                        <div class="d-flex flex-column gap-2">
-                                            @foreach($relatedProducts as $product)
-                                                @php
-                                                    $matchedProduct = data_get($product, 'product');
-                                                    $productPayload = is_array($matchedProduct) ? $matchedProduct : $product;
-                                                    $isMatched = (bool) data_get($product, 'matched', data_get($productPayload, 'id') || data_get($productPayload, 'ma_sp'));
-                                                    $productName = data_get($productPayload, 'name') ?: data_get($product, 'parsed_name', 'Không rõ tên');
-                                                    $productId = data_get($productPayload, 'id', data_get($productPayload, 'ma_sp'));
-                                                    $stockQuantity = data_get($productPayload, 'stock_quantity');
-                                                    $parsedName = data_get($product, 'parsed_name');
-                                                    $dosage = data_get($product, 'dosage');
-                                                    $confidence = data_get($product, 'confidence');
-                                                    $suggestions = data_get($product, 'suggestions', []);
-                                                @endphp
-                                                <div class="admin-chat-related-item {{ $isMatched ? 'admin-chat-related-item--matched' : 'admin-chat-related-item--unmatched' }}">
-                                                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
-                                                        <div>
-                                                            <div class="fw-semibold">{{ $productName }}</div>
-                                                            @if($parsedName && $parsedName !== $productName)
-                                                                <div class="small text-secondary">Nhận dạng: {{ $parsedName }}</div>
-                                                            @endif
-                                                        </div>
-                                                        <span class="admin-chat-match-badge {{ $isMatched ? 'admin-chat-match-badge--matched' : 'admin-chat-match-badge--unmatched' }}">
-                                                            {{ $isMatched ? 'Đã khớp kho' : 'Chưa khớp kho' }}
-                                                        </span>
-                                                    </div>
-                                                    <div class="small text-secondary">
-                                                        Mã: {{ $productId ?: 'N/A' }}
-                                                        · Tồn: {{ $stockQuantity ?? 'N/A' }}
-                                                        @if($dosage)
-                                                            · Liều/nhãn: {{ $dosage }}
-                                                        @endif
-                                                        @if($confidence)
-                                                            · Tin cậy: {{ number_format((float) $confidence * 100, 0) }}%
-                                                        @endif
-                                                    </div>
-                                                    @if(!$isMatched && !empty($suggestions))
-                                                        <div class="small mt-2">
-                                                            <span class="text-secondary">Gợi ý gần đúng:</span>
-                                                            @foreach($suggestions as $suggestion)
-                                                                <span class="badge text-bg-light">{{ data_get($suggestion, 'name') }}</span>
-                                                            @endforeach
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @if(!empty($categories))
-                                    <div class="mt-3">
-                                        <div class="small fw-semibold mb-2">Danh mục gợi ý</div>
-                                        <div class="d-flex flex-wrap gap-2">
-                                            @foreach($categories as $category)
-                                                <span class="badge text-bg-light">{{ data_get($category, 'name', 'Không rõ') }}</span>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-
-                            </div>
-                        </article>
+            @if($searchResults->isEmpty())
+                <div class="admin-empty-state">Không có tin nhắn nào khớp từ khóa “{{ $search }}”.</div>
+            @else
+                <div class="admin-chat-search-results">
+                    @foreach($searchResults as $result)
+                        <a class="admin-chat-search-result" href="{{ route('admin.phien-chat.show', [$sessionId, 'focus' => $result['message']->ma_tn]) }}#msg-{{ $result['message']->ma_tn }}" data-focus-message="{{ $result['message']->ma_tn }}">
+                            <span class="admin-chat-search-result__meta">
+                                <span class="badge text-bg-light">{{ $result['message']->role === 'user' ? 'Người dùng' : ($result['message']->role === 'assistant' ? 'Trợ lý AI' : $result['message']->role) }}</span>
+                                <span class="small text-secondary">Tin #{{ $result['position'] }} · {{ $result['message']->created_at->format('d/m/Y H:i') }}</span>
+                            </span>
+                            <span class="admin-chat-search-result__snippet">{{ $result['snippet'] }}</span>
+                        </a>
                     @endforeach
                 </div>
-            </section>
+            @endif
+        </section>
+    @endif
 
-            <section class="admin-card mt-3">
-                <div class="admin-card__header">
-                    <div>
-                        <h2 class="admin-card__title">
-                            <i class="bi bi-card-image me-2 text-success" aria-hidden="true"></i>Ảnh và OCR
-                        </h2>
-                        <p class="admin-card__description">Các ảnh đơn thuốc/hóa đơn đã xử lý trong cùng phiên.</p>
+        @if($search === '')
+        <div class="admin-chat-timeline">
+            @foreach($messages as $message)
+                @php
+                    $roleLabels = [
+                    'user' => 'Người dùng',
+                    'assistant' => 'Trợ lý AI',
+                    'system' => 'Hệ thống',
+                ];
+                $roleIcons = [
+                    'user' => 'bi-person',
+                    'assistant' => 'bi-stars',
+                    'system' => 'bi-gear',
+                ];
+                $roleClass = [
+                    'user' => 'admin-chat-bubble--user',
+                    'assistant' => 'admin-chat-bubble--assistant',
+                    'system' => 'admin-chat-bubble--system',
+                ][$message->role] ?? 'admin-chat-bubble--system';
+                $metadata = $message->metadata ?? [];
+                $debug = $metadata['debug'] ?? [];
+                $responseType = $metadata['response_type'] ?? null;
+                $aiProviderUsed = (bool) data_get($debug, 'ai_provider_used', false);
+                $fallbackType = data_get($debug, 'fallback_type');
+                $providerErrorType = data_get($debug, 'provider_error_type');
+                $providerMode = data_get($debug, 'ai_provider_mode');
+                $providerModel = data_get($debug, 'ai_provider_model', data_get($debug, 'ai_model'));
+                if (!$providerModel && ($aiProviderUsed || $providerMode)) {
+                    $providerModel = config('chatbot.ai.model');
+                }
+                $messageSource = null;
+                $messageImage = $messageImageMap[$message->ma_tn] ?? null;
+                $messageImageLabel = data_get($message->metadata, 'image_upload')
+                    ? 'Ảnh người dùng gửi'
+                    : 'Ảnh tham chiếu';
+
+                if ($message->role === 'assistant') {
+                    if ($fallbackType || $providerErrorType) {
+                        $messageSource = [
+                            'label' => 'Fallback',
+                            'class' => 'admin-chat-source-badge--fallback',
+                            'icon' => 'bi-exclamation-triangle',
+                        ];
+                    } elseif ($aiProviderUsed) {
+                        $messageSource = [
+                            'label' => 'AI Provider',
+                            'class' => 'admin-chat-source-badge--provider',
+                            'icon' => 'bi-cpu',
+                        ];
+                    } elseif ($responseType) {
+                        $messageSource = [
+                            'label' => 'Local rule',
+                            'class' => 'admin-chat-source-badge--local',
+                            'icon' => 'bi-lightning-charge',
+                        ];
+                    } else {
+                        $messageSource = [
+                            'label' => 'Chưa rõ',
+                            'class' => 'admin-chat-source-badge--unknown',
+                            'icon' => 'bi-question-circle',
+                        ];
+                    }
+                }
+                $categories = $message->metadata['categories'] ?? [];
+            @endphp
+
+            <article id="msg-{{ $message->ma_tn }}" class="admin-chat-entry {{ $message->role === 'user' ? 'admin-chat-entry--user' : '' }} {{ (int) $focusId === (int) $message->ma_tn ? 'admin-chat-entry--focus' : '' }}">
+                <div class="admin-chat-bubble {{ $roleClass }}">
+                    <div class="admin-chat-meta">
+                        <div class="admin-chat-meta-main">
+                            <span class="admin-chat-role">
+                                <i class="bi {{ $roleIcons[$message->role] ?? 'bi-circle' }}" aria-hidden="true"></i>
+                                {{ $roleLabels[$message->role] ?? $message->role }}
+                            </span>
+                            @if($messageSource)
+                                <span class="admin-chat-source-badge {{ $messageSource['class'] }}">
+                                    <i class="bi {{ $messageSource['icon'] }}" aria-hidden="true"></i>
+                                    {{ $messageSource['label'] }}
+                                </span>
+                            @endif
+                        </div>
+                        <div class="admin-chat-meta-side">
+                            <time class="small text-secondary" datetime="{{ $message->created_at->toIso8601String() }}">
+                                {{ $message->created_at->format('d/m/Y H:i') }}
+                            </time>
+                        </div>
                     </div>
+
+                    @if($responseType || $providerMode || $providerModel || $fallbackType || $providerErrorType)
+                        <details class="admin-chat-debug-details">
+                            <summary>
+                                <i class="bi bi-sliders2" aria-hidden="true"></i>
+                                Chi tiết xử lý
+                            </summary>
+                            <div class="admin-chat-debug-strip" aria-label="Thông tin xử lý chatbot">
+                                @if($responseType)
+                                    <span>Luồng: <strong>{{ $responseType }}</strong></span>
+                                @endif
+                                @if($providerMode)
+                                    <span>Mode: <strong>{{ $providerMode }}</strong></span>
+                                @endif
+                                @if($providerModel)
+                                    <span>Model: <strong>{{ $providerModel }}</strong></span>
+                                @endif
+                                @if($fallbackType)
+                                    <span>Fallback: <strong>{{ $fallbackType }}</strong></span>
+                                @endif
+                                @if($providerErrorType)
+                                    <span>Lỗi provider: <strong>{{ $providerErrorType }}</strong></span>
+                                @endif
+                            </div>
+                        </details>
+                    @endif
+
+                    @php
+                        $isLong = mb_strlen((string) $message->content) > 600 || substr_count((string) $message->content, "\n") > 10;
+                    @endphp
+                    @if($isLong)
+                        <details class="admin-chat-long" @if((int) $focusId === (int) $message->ma_tn) open @endif>
+                            <summary class="js-admin-chat-expand">
+                                <span class="admin-chat-long__preview">{{ \Illuminate\Support\Str::limit(\App\Models\TinNhanChat::plainText($message->content), 220) }}</span>
+                                <span class="admin-chat-long__more">{{ __('admin.chat_session.expand') }}</span>
+                                <span class="admin-chat-long__less">{{ __('admin.chat_session.collapse') }}</span>
+                            </summary>
+                    @endif
+                    @if($message->role === 'user')
+                        <div class="admin-chat-content admin-chat-plain">{{ $message->content }}</div>
+                    @else
+                        <div class="admin-chat-content">
+                            <div class="admin-chat-markdown js-admin-chat-markdown">
+                                {!! $formatChatMarkdown($message->content) !!}
+                                <script type="application/json" class="js-admin-chat-markdown-source">{!! json_encode((string) $message->content, $chatMarkdownJsonOptions) !!}</script>
+                            </div>
+                        </div>
+                    @endif
+                    @if($isLong)
+                        </details>
+                    @endif
+                    @if($message->ma_tn === $inlineDisclaimerMessageId)
+                        <div class="admin-chat-inline-disclaimer">
+                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                            <span>{{ $inlineDisclaimerText }}</span>
+                        </div>
+                    @endif
+
+                    @if($messageImage)
+                        <div class="admin-chat-message-image mt-3">
+                            <a href="{{ $messageImage->admin_url }}" target="_blank" rel="noopener" class="admin-chat-message-image__preview">
+                                <img src="{{ $messageImage->admin_url }}" alt="Ảnh người dùng gửi trong phiên {{ $displaySessionId }}" loading="lazy">
+                            </a>
+                            <div class="admin-chat-message-image__body">
+                                <div class="fw-semibold">Ảnh đã xử lý</div>
+                                <div class="mb-1">
+                                    <span class="admin-chat-image-context-badge">{{ $messageImageLabel }}</span>
+                                </div>
+                                <div class="small text-secondary">
+                                    {{ strtoupper($messageImage->image_type) }}
+                                    · {{ number_format((int) $messageImage->file_size / 1024, 1) }} KB
+                                    · {{ optional($messageImage->processed_at ?? $messageImage->created_at)->format('d/m/Y H:i') }}
+                                </div>
+                                @if($messageImage->ocr_text)
+                                    <details class="admin-chat-ocr-details">
+                                        <summary>{{ __('admin.chat_session.ocr') }}</summary>
+                                        <div class="admin-chat-message-image__ocr">{{ $messageImage->ocr_text }}</div>
+                                    </details>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    @php
+                        // Prefer the recognition wrapper: it carries parsed_name,
+                        // confidence and the unmatched entries, none of which are in
+                        // the flat rows the widget renders.
+                        $relatedProducts = data_get($message->metadata, 'image_recognition')
+                            ?: $message->products;
+                    @endphp
+                    @if(!empty($relatedProducts))
+                        <details class="admin-chat-related mt-3">
+                            <summary class="small fw-semibold">{{ __('admin.chat_session.products', ['count' => count($relatedProducts)]) }}</summary>
+                            <div class="d-flex flex-column gap-2">
+                                @foreach($relatedProducts as $product)
+                                    @php
+                                        $matchedProduct = data_get($product, 'product');
+                                        $productPayload = is_array($matchedProduct) ? $matchedProduct : $product;
+                                        $isMatched = (bool) data_get($product, 'matched', data_get($productPayload, 'id') || data_get($productPayload, 'ma_sp'));
+                                        $productName = data_get($productPayload, 'name') ?: data_get($product, 'parsed_name', 'Không rõ tên');
+                                        $productId = data_get($productPayload, 'id', data_get($productPayload, 'ma_sp'));
+                                        $stockQuantity = data_get($productPayload, 'stock_quantity');
+                                        $parsedName = data_get($product, 'parsed_name');
+                                        $dosage = data_get($product, 'dosage');
+                                        $confidence = data_get($product, 'confidence');
+                                        $suggestions = data_get($product, 'suggestions', []);
+                                    @endphp
+                                    <div class="admin-chat-related-item {{ $isMatched ? 'admin-chat-related-item--matched' : 'admin-chat-related-item--unmatched' }}">
+                                        <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+                                            <div>
+                                                <div class="fw-semibold">{{ $productName }}</div>
+                                                @if($parsedName && $parsedName !== $productName)
+                                                    <div class="small text-secondary">Nhận dạng: {{ $parsedName }}</div>
+                                                @endif
+                                            </div>
+                                            <span class="admin-chat-match-badge {{ $isMatched ? 'admin-chat-match-badge--matched' : 'admin-chat-match-badge--unmatched' }}">
+                                                {{ $isMatched ? 'Đã khớp kho' : 'Chưa khớp kho' }}
+                                            </span>
+                                        </div>
+                                        <div class="small text-secondary">
+                                            Mã: {{ $productId ?: 'N/A' }}
+                                            · Tồn: {{ $stockQuantity ?? 'N/A' }}
+                                            @if($dosage)
+                                                · Liều/nhãn: {{ $dosage }}
+                                            @endif
+                                            @if($confidence)
+                                                · Tin cậy: {{ number_format((float) $confidence * 100, 0) }}%
+                                            @endif
+                                        </div>
+                                        @if(!$isMatched && !empty($suggestions))
+                                            <div class="small mt-2">
+                                                <span class="text-secondary">Gợi ý gần đúng:</span>
+                                                @foreach($suggestions as $suggestion)
+                                                    <span class="badge text-bg-light">{{ data_get($suggestion, 'name') }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
+
+                    @if(!empty($categories))
+                        <details class="mt-3 admin-chat-categories">
+                            <summary class="small fw-semibold">{{ __('admin.chat_session.categories', ['count' => count($categories)]) }}</summary>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach($categories as $category)
+                                    <span class="badge text-bg-light">{{ data_get($category, 'name', 'Không rõ') }}</span>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
+
                 </div>
+            </article>
+                    @endforeach
+                </div>
+        @endif
+    </section>
+
+    <details class="admin-card mt-3 admin-chat-gallery">
+        <summary class="admin-card__title">
+            <i class="bi bi-card-image me-2 text-success" aria-hidden="true"></i>{{ __('admin.chat_session.gallery', ['count' => $images->count()]) }}
+        </summary>
 
                 <div class="admin-chat-image-list">
                     @forelse($images as $image)
@@ -464,9 +490,7 @@
                         <div class="admin-empty-state">Phiên này chưa có ảnh chatbot.</div>
                     @endforelse
                 </div>
-            </section>
-        </div>
-    </div>
+    </details>
 </div>
 @endsection
 
@@ -475,22 +499,36 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const renderer = window.ChatbotMarkdownRenderer;
-    if (!renderer || typeof renderer.parse !== 'function') {
-        return;
+
+    if (renderer && typeof renderer.parse === 'function') {
+        document.querySelectorAll('.js-admin-chat-markdown').forEach((container) => {
+            const source = container.querySelector('.js-admin-chat-markdown-source');
+            if (!source) {
+                return;
+            }
+
+            try {
+                container.innerHTML = renderer.parse(JSON.parse(source.textContent || '""'));
+            } catch (error) {
+                console.warn('Admin chat markdown render failed', error);
+            }
+        });
     }
 
-    document.querySelectorAll('.js-admin-chat-markdown').forEach((container) => {
-        const source = container.querySelector('.js-admin-chat-markdown-source');
-        if (!source) {
-            return;
-        }
-
-        try {
-            container.innerHTML = renderer.parse(JSON.parse(source.textContent || '""'));
-        } catch (error) {
-            console.warn('Admin chat markdown render failed', error);
-        }
-    });
+    // Trình duyệt nhảy tới #anchor trước khi markdown/font/ảnh xong, nên cú nhảy
+    // dừng cách mục tiêu cả nghìn px. Cuộn lại hai lần: ngay sau khi markdown đã
+    // render, và một lần nữa ở sự kiện load khi font + ảnh đã ổn định.
+    // `behavior: 'instant'` bắt buộc: Bootstrap đặt html { scroll-behavior: smooth },
+    // cú cuộn mượt bị huỷ giữa chừng mỗi lần chiều cao trang đổi.
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target) {
+        // Bỏ khôi phục vị trí cuộn của trình duyệt: nó đè cuộn của script sau khi
+        // DOMContentLoaded, kéo trang về vị trí cũ thay vì tới tin đích.
+        history.scrollRestoration = 'manual';
+        const alignTarget = () => target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        alignTarget();
+        window.addEventListener('load', alignTarget, { once: true });
+    }
 });
 </script>
 @endpush

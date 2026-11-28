@@ -1254,3 +1254,243 @@ button:focus-visible,
         transition-duration: 0.01ms !important;
     }
 }
+
+.admin-session-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-session-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    color: var(--admin-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.admin-session-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-session-stat i {
+    color: var(--admin-primary);
+}
+
+.admin-session-meta summary {
+    cursor: pointer;
+    color: var(--admin-text);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-session-meta summary:hover {
+    color: var(--admin-primary-strong);
+}
+
+.admin-chat-searchbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.admin-chat-searchbar .input-group {
+    flex: 1 1 320px;
+    max-width: 560px;
+}
+
+.admin-chat-searchbar-links {
+    display: flex;
+    gap: 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.admin-chat-searchbar-links a {
+    color: var(--admin-primary-strong);
+    text-decoration: none;
+}
+
+.admin-chat-searchbar-links a:hover {
+    text-decoration: underline;
+}
+
+.admin-chat-paging {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.admin-chat-paging__label {
+    color: var(--admin-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-chat-search-results {
+    display: grid;
+    gap: 10px;
+}
+
+.admin-chat-search-result {
+    display: grid;
+    gap: 4px;
+    padding: 10px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface-muted);
+    color: var(--admin-text);
+    text-decoration: none;
+    transition: border-color var(--admin-motion), background var(--admin-motion);
+}
+
+.admin-chat-search-result:hover {
+    border-color: var(--admin-primary);
+    background: var(--admin-primary-soft);
+}
+
+.admin-chat-search-result__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-chat-search-result__snippet {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.admin-chat-long summary {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.admin-chat-long summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-chat-long__preview {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding: 13px 17px;
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 20px 20px 20px 5px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    color: #1f2937;
+    font-size: 0.94rem;
+    line-height: 1.62;
+}
+
+.admin-chat-entry--user .admin-chat-long__preview {
+    border-color: rgba(5, 150, 105, 0.18);
+    border-radius: 20px 20px 5px 20px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.22);
+}
+
+.admin-chat-long__more,
+.admin-chat-long__less {
+    display: inline-flex;
+    margin-top: 4px;
+    padding: 0 4px;
+    color: var(--admin-primary-strong);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.admin-chat-long__less {
+    display: none;
+}
+
+.admin-chat-long[open] summary .admin-chat-long__preview {
+    display: none;
+}
+
+.admin-chat-long[open] .admin-chat-long__more {
+    display: none;
+}
+
+.admin-chat-long[open] .admin-chat-long__less {
+    display: inline-flex;
+}
+
+.admin-chat-entry--focus .admin-chat-bubble {
+    outline: 2px solid var(--admin-primary);
+    outline-offset: 6px;
+    border-radius: 20px;
+}
+
+.admin-chat-plain {
+    white-space: pre-wrap;
+}
+
+.admin-session-meta dl {
+    min-width: 260px;
+}
+
+.admin-chat-gallery > summary,
+.admin-chat-related > summary,
+.admin-chat-categories > summary,
+.admin-chat-ocr-details > summary {
+    cursor: pointer;
+    color: var(--admin-primary-strong);
+}
+
+.admin-chat-gallery > summary {
+    padding: 16px 20px;
+    font-size: 1rem;
+    font-weight: 750;
+    color: var(--admin-text);
+}
+
+.admin-chat-gallery[open] > summary {
+    border-bottom: 1px solid var(--admin-border);
+    margin-bottom: 16px;
+}
+
+.admin-chat-gallery .admin-chat-image-list {
+    padding: 0 20px 20px;
+}
+
+.admin-chat-ocr-details > summary {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.admin-chat-related > summary {
+    list-style: none;
+}
+
+.admin-chat-related > summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-chat-related > summary::before {
+    content: '▸ ';
+}
+
+.admin-chat-related[open] > summary::before {
+    content: '▾ ';
+}
+
+/* Không dùng scroll-behavior: smooth ở đây — nó làm cú nhảy tới #msg-* bị huỷ
+   giữa chừng khi markdown render lại DOM. Nhảy thẳng là hành vi đúng cho tra cứu. */
+.admin-chat-entry--focus {
+    background: rgba(21, 128, 61, 0.06);
+    border-radius: 22px;
+}

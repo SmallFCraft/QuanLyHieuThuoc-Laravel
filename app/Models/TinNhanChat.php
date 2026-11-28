@@ -48,4 +48,23 @@ class TinNhanChat extends Model
     {
         return $this->belongsTo(NguoiDung::class, 'ma_nd', 'ma_nd');
     }
+
+    /**
+     * Bản rút gọn một dòng của nội dung, bỏ dấu markdown.
+     *
+     * Dùng cho đoạn xem trước và đoạn trích tìm kiếm: người quản trị đọc để nhận ra
+     * tin, nên `**đậm**`, `- ` đầu dòng và backtick chỉ làm nhiễu.
+     */
+    public static function plainText(?string $content): string
+    {
+        $text = (string) $content;
+        $text = preg_replace('/```.*?```/s', ' ', $text) ?? $text;
+        $text = preg_replace('/(\*\*|__)(.*?)\1/s', '$2', $text) ?? $text;
+        $text = preg_replace('/`([^`]*)`/', '$1', $text) ?? $text;
+        $text = preg_replace('/^[ \t]*(#{1,6}|[-*+]|\d+\.)[ \t]+/mu', '', $text) ?? $text;
+        $text = preg_replace('/\[([^\]]*)\]\([^)]*\)/', '$1', $text) ?? $text;
+        $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
+
+        return trim($text);
+    }
 }
