@@ -1,11 +1,27 @@
 <?php
 
 return [
+    'home' => 'Trang chủ',
     'email_address' => 'Email',
     'password' => 'Mật khẩu',
     'visual' => [
-        'headline' => 'Mua thuốc an tâm hơn',
-        'subline' => 'Kiểm tra tương tác thuốc và nhận cảnh báo theo hồ sơ sức khỏe trước khi thanh toán.',
+        // Ba cặp luân chuyển trên cột ảnh; cặp 0 cũng là cặp hiển thị khi tắt JS
+        // hoặc khi người dùng bật giảm chuyển động. Giữ cùng độ dài tương đối giữa
+        // các cặp để khối chữ không nhảy chiều cao khi đổi.
+        'pairs' => [
+            [
+                'headline' => 'Mua thuốc an tâm hơn',
+                'subline' => 'Kiểm tra tương tác thuốc và nhận cảnh báo theo hồ sơ sức khỏe trước khi thanh toán.',
+            ],
+            [
+                'headline' => 'Tư vấn cùng dược sĩ',
+                'subline' => 'Hỏi trợ lý AI hoặc dược sĩ của nhà thuốc ngay trên trang.',
+            ],
+            [
+                'headline' => 'Hiểu đúng trước khi dùng',
+                'subline' => 'Tra công dụng, cách dùng và cảnh báo của thuốc trong vài giây.',
+            ],
+        ],
     ],
     'status_active' => 'Hoạt động',
     'status_inactive' => 'Không hoạt động',

@@ -1,3 +1,4 @@
+import './auth-slogan';
 import './cart-add';
 import './catalog-async';
 import './catalog-filter';

@@ -49,6 +49,54 @@ html:has(body.auth-page) {
     background: linear-gradient(0deg, #082b20 0%, rgba(8, 43, 32, 0.88) 60%, transparent 100%);
 }
 
+/* Rotator: các cặp slogan xếp chồng trên cùng ô grid; JS hoán đổi class is-active
+   theo chu kỳ. Không JS hoặc giảm chuyển động: chỉ cặp đầu hiển thị tĩnh. */
+.auth-visual-rotator {
+    display: grid;
+}
+
+.auth-visual-pair {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.auth-visual-pair.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Bản dành cho screen reader: liền khối sau rotator, cùng vị trí đọc. */
+.auth-visual-rotator-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Chuyển cặp = transition opacity + blur trên cả cặp cũ và mới (blur-out mượt,
+   không nảy animation lúc tải trang như cách dùng animation trên :not(.is-active)). */
+@media (prefers-reduced-motion: no-preference) {
+    .auth-visual-pair {
+        transition:
+            opacity 480ms var(--pharma-easing),
+            filter 480ms var(--pharma-easing),
+            visibility 0s linear 480ms;
+    }
+
+    .auth-visual-pair.is-active {
+        transition-delay: 0s, 0s, 0s;
+        filter: blur(0);
+    }
+
+    .auth-visual-pair:not(.is-active) {
+        filter: blur(0.14em);
+    }
+}
+
 .auth-visual-headline {
     max-width: 18ch;
     margin: 0 0 0.75rem;
@@ -77,6 +125,10 @@ html:has(body.auth-page) {
 
 .auth-brand {
     grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     padding-top: clamp(1.5rem, 5vh, 3rem);
 }
 
@@ -95,9 +147,35 @@ html:has(body.auth-page) {
     flex: 0 0 40px;
 }
 
+/* Liên kết về trang chủ đứng cuối hàng logo; nhãn vẫn hiển thị trên mobile vì
+   hàng logo đủ chỗ — chỉ ẩn ở màn hình rất hẹp để không ép tên thương hiệu xuống dòng. */
+.auth-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    color: var(--auth-ink-muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.auth-home:hover {
+    color: var(--auth-action);
+}
+
+@media (max-width: 419.98px) {
+    .auth-home span {
+        display: none;
+    }
+}
+
 .auth-form {
     grid-row: 2;
     align-self: center;
+    /* Đăng ký cao gần hết hàng giữa: không đệm này thì footer dính sát card. */
+    margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
     padding: 1.5rem;
     background: var(--pharma-surface);
     border: 1px solid var(--pharma-border);

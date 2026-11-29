@@ -31,15 +31,32 @@
             <div class="auth-visual">
                 {{-- Ảnh minh họa: cottonbro studio, https://www.pexels.com/photo/8657370/ --}}
                 <img src="{{ asset('images/auth-pharmacy.webp') }}" alt="" width="1600" height="1067" fetchpriority="high">
+                @php($sloganPairs = __('messages.auth.visual.pairs'))
                 <div class="auth-visual-overlay">
-                    <p class="auth-visual-headline">{{ __('messages.auth.visual.headline') }}</p>
-                    <p class="auth-visual-subline">{{ __('messages.auth.visual.subline') }}</p>
+                    {{-- Lớp chạy hiệu ứng nằm ngoài accessibility tree: giữa lúc chuyển nó chứa
+                         hai câu cùng lúc, screen reader sẽ đọc chồng. Bản tĩnh ngay dưới lo phần đó. --}}
+                    <div class="auth-visual-rotator" data-auth-rotator aria-hidden="true">
+                        @foreach ($sloganPairs as $index => $pair)
+                            <div class="auth-visual-pair{{ $index === 0 ? ' is-active' : '' }}">
+                                <p class="auth-visual-headline">{{ $pair['headline'] }}</p>
+                                <p class="auth-visual-subline">{{ $pair['subline'] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                    {{-- Cùng chỗ, cùng thứ tự đọc; tắt JS hoặc giảm chuyển động thì đây là câu duy nhất. --}}
+                    <p class="auth-visual-rotator-sr">
+                        {{ collect($sloganPairs)->map(fn ($pair) => $pair['headline'] . '. ' . $pair['subline'])->implode(' ') }}
+                    </p>
                 </div>
             </div>
             <div class="auth-brand">
                 <a href="{{ route('trang-chu') }}">
                     <img src="{{ asset('images/logo-icon.svg') }}" alt="" width="40" height="40">
                     <span>{{ __('messages.app_name') }}</span>
+                </a>
+                <a href="{{ route('trang-chu') }}" class="auth-home" aria-label="{{ __('messages.auth.home') }}">
+                    <i class="bi bi-house-door" aria-hidden="true"></i>
+                    <span>{{ __('messages.auth.home') }}</span>
                 </a>
             </div>
             <section class="auth-form" aria-labelledby="auth-title">
