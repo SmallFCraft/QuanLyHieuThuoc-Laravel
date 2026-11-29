@@ -19,7 +19,7 @@ use InvalidArgumentException;
  * không cần AI trích xuất. Sitemaps cung danh sách URL, và mỗi trang mang sản phẩm của nó
  * dưới dạng JSON, mà LongChauProduct ánh xạ.
  */
-class ThuThapLongChauService
+class CrawlerLongChauService
 {
     private string $baseUrl;
     private array $sitemaps;

@@ -3,12 +3,12 @@
 namespace Tests\Unit\Services;
 
 use App\Exceptions\CrawlerSourceChangedException;
-use App\Services\ThuThapLongChauService;
+use App\Services\CrawlerLongChauService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-class ThuThapLongChauServiceTest extends TestCase
+class CrawlerLongChauServiceTest extends TestCase
 {
     private function fixture(string $name): string
     {
@@ -24,11 +24,11 @@ class ThuThapLongChauServiceTest extends TestCase
         return '<?xml version="1.0" encoding="UTF-8"?><urlset>' . $entries . '</urlset>';
     }
 
-    private function crawler(): ThuThapLongChauService
+    private function crawler(): CrawlerLongChauService
     {
         config()->set('crawler.longchau.delay_ms', 0);
 
-        return app(ThuThapLongChauService::class);
+        return app(CrawlerLongChauService::class);
     }
 
     public function test_doc_url_san_pham_tu_sitemap(): void

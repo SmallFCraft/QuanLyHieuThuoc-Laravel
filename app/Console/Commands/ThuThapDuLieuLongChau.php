@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Exceptions\CrawlerSourceChangedException;
 use App\Models\DanhMuc;
 use App\Services\NhapSanPhamService;
-use App\Services\ThuThapLongChauService;
+use App\Services\CrawlerLongChauService;
 use App\Support\LongChauProduct;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -22,7 +22,7 @@ class ThuThapDuLieuLongChau extends Command
 
     protected $description = 'Nạp danh mục sản phẩm từ Nhà Thuốc Long Châu vào bảng san_phams';
 
-    public function handle(ThuThapLongChauService $crawler, NhapSanPhamService $importer): int
+    public function handle(CrawlerLongChauService $crawler, NhapSanPhamService $importer): int
     {
         $sitemaps = $this->option('sitemap') ?: $crawler->danhSachSiteMap();
         $limit = max(0, (int) $this->option('limit'));
