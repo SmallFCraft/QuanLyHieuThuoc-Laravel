@@ -179,6 +179,41 @@ class GioHangTest extends TestCase
         $response->assertDontSee('343.487,26', false);
     }
 
+    public function test_gio_hang_render_anh_va_anh_du_phong_khong_lo_ma_blade(): void
+    {
+        $coAnh = SanPham::factory()->create([
+            'ma_dm' => $this->danhMuc->ma_dm,
+            'ten' => 'Sản phẩm & "ảnh giỏ hàng"',
+            'hinh_anh' => 'https://example.test/cart-product.webp',
+            'ngay_het_han' => now()->addMonths(6),
+            'so_luong_ton' => 10,
+        ]);
+        $khongAnh = SanPham::factory()->create([
+            'ma_dm' => $this->danhMuc->ma_dm,
+            'hinh_anh' => null,
+            'ngay_het_han' => now()->addMonths(6),
+            'so_luong_ton' => 10,
+        ]);
+
+        $response = $this->withSession(['cart' => [
+            $coAnh->ma_sp => 1,
+            $khongAnh->ma_sp => 1,
+        ]])->get(route('gio-hang.index'));
+
+        $response->assertOk();
+        $dom = new \DOMDocument();
+        $dom->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($dom);
+        $images = $xpath->query('//*[@data-product-id="'.$coAnh->ma_sp.'"]//*[@data-product-image-container]//img');
+        $this->assertCount(1, $images);
+        $this->assertSame('https://example.test/cart-product.webp', $images->item(0)->getAttribute('src'));
+        $this->assertSame($coAnh->ten, $images->item(0)->getAttribute('alt'));
+        $this->assertCount(0, $xpath->query('//*[@data-product-id="'.$khongAnh->ma_sp.'"]//*[@data-product-image-container]//img'));
+        $this->assertCount(1, $xpath->query('//*[@data-product-id="'.$khongAnh->ma_sp.'"]//*[@data-product-image-container]//*[@role="img" and not(contains(@class, "d-none"))]'));
+        $response->assertDontSee('<x-product-image', false);
+        $this->assertStringNotContainsString('image_url', $xpath->query('//*[@id="cart-items-container"]')->item(0)->textContent);
+    }
+
     public function test_xoa_duoc_san_pham_khoi_gio_hang(): void
     {
         $sanPham = SanPham::create(['ma_dm' => $this->danhMuc->ma_dm,

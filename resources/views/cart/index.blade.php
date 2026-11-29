@@ -103,8 +103,8 @@
                                     <!-- Image -->
                                     <div class="bg-gray-50 rounded-3 overflow-hidden flex-shrink-0 position-relative" style="width: 90px; height: 90px;" data-product-image-container>
                                         <x-product-image
-                                            :src="$item["sanPham"]->image_url"
-                                            :alt="$item["sanPham"]->ten"
+                                            :src="$item['sanPham']->image_url"
+                                            :alt="$item['sanPham']->ten"
                                             class="w-100 h-100 object-fit-contain p-1"
                                             icon-size="2.5rem"
                                         />
