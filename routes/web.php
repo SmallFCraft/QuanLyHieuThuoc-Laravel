@@ -66,13 +66,17 @@ Route::middleware('auth')->group(function () {
 // Health triage routes (requires authentication)
 Route::middleware('auth')->group(function () {
     Route::get('/health-check', [SangLocController::class, 'index'])->name('sang-loc.kiem-tra');
+    // The three triage routes below each get their own throttle bucket, same reason
+    // as disclaimer-ack below: a numeric throttle keys on sha1(user id) alone, so the
+    // browser's 1.5s decision polls drained the shared counter and 429'd the very
+    // POST that answers a clarify round (measured on production, 2026-11-29).
     Route::post('/health-check/answer', [SangLocController::class, 'answer'])
-        ->middleware('throttle:20,1')
+        ->middleware('throttle:20,1,triage-answer:')
         ->name('sang-loc.tra-loi');
     Route::post('/health-check/back', [SangLocController::class, 'back'])->name('sang-loc.quay-lai');
     // One bounded AI follow-up round, offered on the wizard page after step 5.
     Route::post('/health-check/clarify', [SangLocController::class, 'clarify'])
-        ->middleware('throttle:20,1')
+        ->middleware('throttle:20,1,triage-lam-ro:')
         ->name('sang-loc.lam-ro');
     Route::post('/health-check/restart', [SangLocController::class, 'restart'])->name('sang-loc.bat-dau-lai');
 
@@ -90,7 +94,7 @@ Route::middleware('auth')->group(function () {
     // Progress of the queued outcome decision. Polled every second or two while the
     // patient waits, so it gets its own, higher limit.
     Route::get('/health-check/decision/{uuid}', [SangLocController::class, 'decision'])
-        ->middleware('throttle:120,1')
+        ->middleware('throttle:120,1,triage-quyet-dinh:')
         ->name('sang-loc.quyet-dinh');
     Route::get('/health-check/history', [SangLocController::class, 'history'])->name('sang-loc.lich-su');
     Route::get('/health-check/result/{MaSL}', [SangLocController::class, 'result'])

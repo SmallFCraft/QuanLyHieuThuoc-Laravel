@@ -374,6 +374,42 @@ class HangDoiQuyetDinhSangLocTest extends TestCase
         $this->assertSame('đau nửa đầu bên phải', $phien->collected_data['ai_clarify_answers'][0]['answer']);
     }
 
+    public function test_poll_tien_do_khong_chan_gui_tra_loi_lam_ro(): void
+    {
+        Queue::fake();
+        config()->set('chatbot.ai.triage.fact_extraction', true);
+        config()->set('chatbot.ai.triage.clarify_round', true);
+
+        $phien = $this->startSession();
+        $this->answerAllSteps($phien);
+
+        $job = AiJob::where('kind', AiJob::KIND_TRIAGE_EVALUATION)->firstOrFail();
+
+        $phien->forceFill([
+            'collected_data' => ['raw_symptom_text' => 'đau đầu', 'duration_days' => 1],
+            'ai_clarify_rounds' => 1,
+            'ai_meta' => ['clarify_questions' => ['Anh/chị đau ở vùng nào của đầu?']],
+        ])->save();
+
+        // The browser polls the decision every 1.5s while the worker decides, and the
+        // five wizard POSTs already happened. Twenty requests into one per-user window,
+        // the patient's clarify POST must still reach the controller — it 429s when the
+        // poll drains the same counter (measured on production, 2026-11-29).
+        for ($i = 0; $i < 15; $i++) {
+            $this->actingAs($this->nguoiDung)
+                ->getJson(route('sang-loc.quyet-dinh', $job->uuid))
+                ->assertOk();
+        }
+
+        $this->actingAs($this->nguoiDung)->post(route('sang-loc.lam-ro'), [
+            'triage_session_id' => $phien->ma_sl,
+            'clarify' => ['đau nửa đầu bên phải'],
+        ])->assertRedirect(route('sang-loc.kiem-tra'));
+
+        Queue::assertPushed(XuLyDanhGiaSangLoc::class, 2);
+        $this->assertSame('đau nửa đầu bên phải', $phien->fresh()->collected_data['ai_clarify_answers'][0]['answer']);
+    }
+
     public function test_cong_viec_mac_ket_duoc_ket_thuc_de_lan_tai_lai_quyet_dinh_truc_tiep(): void
     {
         Queue::fake();
